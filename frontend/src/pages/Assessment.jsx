@@ -60,38 +60,31 @@ export default function Assessment() {
     Q4 (Social Anxiety & Avoidance): ${scores[4]}
     Q5 (Sleep & Insomnia): ${scores[5]}
     
-    Based on these responses and their life phase, categorize their primary psychological state.
-    YOU MUST REPLY WITH EXACTLY ONE OF THESE EXACT PHRASES AND NOTHING ELSE:
-    Stress
-    Anxiety
-    Low mood
-    Social situations
-    Sleep`;
+    Based on these responses, generate a personalized mental wellness learning plan. 
+    Return your response ONLY in valid JSON format with the following structure exactly (no markdown formatting):
+    {
+      "category": "Stress" (must be exactly one of: Stress, Anxiety, Low mood, Social situations, Sleep), 
+      "plan": [
+        { "title": "Step 1 title", "description": "Step 1 description" },
+        { "title": "Step 2 title", "description": "Step 2 description" },
+        { "title": "Step 3 title", "description": "Step 3 description" }
+      ]
+    }`;
 
     try {
       const response = await fetch('http://localhost:8000/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: prompt })
+        body: JSON.stringify({ message: prompt, scores, phase, userId: "60d5ecb8b392d733c8b12345" })
       });
 
       const data = await response.json();
       
-      // Extract Gemini's response text
-      // Assuming data structure: { candidates: [{ content: { parts: [{ text: "..." }] } }] }
-      let aiResult = "";
-      if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-        aiResult = data.candidates[0].content.parts[0].text.trim().toLowerCase();
-      } else {
-        // Fallback
-        aiResult = "anxiety";
-      }
+      const aiResult = data.parsedCategory || "anxiety";
+      const learningPlan = data.parsedPlan || [];
 
-      // Route based on result
-      // "low mood" -> "/modules/lowmood"
-      // "social situations" -> "/modules/socialsituations"
-      const routeSuffix = aiResult.replace(/\s+/g, '');
-      navigate(`/modules/${routeSuffix}`);
+      // Navigate to the learning plan page with the generated data
+      navigate('/plan', { state: { category: aiResult, plan: learningPlan } });
 
     } catch (err) {
       console.error("Error fetching AI response", err);
