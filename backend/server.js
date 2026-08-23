@@ -1,47 +1,41 @@
 import express from "express";
-import {createServer} from "node:http";
-import mongoose from "mongoose";
+import "dotenv/config";
 import cors from "cors";
-import userRoutes from "./routes/users.routes.js";
 
-import  { GoogleGenAI } from "@google/genai";
-import 'dotenv/config';
-
-const uri = process.env.MONGO_URL;
 const app = express();
-const server = createServer(app);
+const PORT = 8000;
 
-app.set("port", (process.env.PORT || 8000))
-app.use(cors());
-app.use(express.json({limit: "40kb"}));
-app.use(express.urlencoded({limit: "40kb", extended: true}));
+app.use(express.json()); // middlewares this is going to parse our incoming request
+app.use(cors()); // helps us to use frontend with backend
 
-app.use("/api/v1/users", userRoutes);
-const start = async() => {
-    const connectionDb = await mongoose.connect(uri)
-    console.log(`database connected host: ${connectionDb.connection.host}`)
-    server.listen(app.get("port"), ()=> {
-        console.log("app started")
-    });
-}
-
-start();
-
-
-app.post("/api/v1/generate", async (req, res) => {
-    try {
-        const client = new GoogleGenAI({
-            apiKey: process.env.API_KEY
-        });
-
-        const response = await client.models.generateContent({
-            model: "gemini-1.5-flash",
-            contents: req.body.prompt || 'symptoms of mental illness'
-        });
-
-        res.json({ text: response.text });
-    } catch (error) {
-        console.error("AI Generation Error:", error);
-        res.status(500).json({ error: "Failed to generate AI response" });
-    }
+app.listen(PORT, () =>{
+  console.log(`server is running on ${PORT}`);
 });
+
+app.post("/test", async (req, res) => {
+     const options = {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": `${process.env.GEMINI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: req.body.message
+            }]
+          }]
+        })
+
+     }
+
+  try{
+   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent", options);
+   const data = await response.json();
+   console.log(data); //reply frst will write data to see the data to see the reply
+   res.send(data); // then to see the reply in response same code as console log
+  }catch(err){
+       console.log(err);
+  }
+  
+})
