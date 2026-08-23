@@ -33,7 +33,7 @@ const login = async(req, res)=> {
 
             return res.status(httpStatus.OK).json({
                token: token,
-               user: { id: user._id, name: user.name, username: user.username }
+               user: { id: user._id, name: user.name, username: user.username, condition: user.condition }
             })
          }else{
             return res.status(httpStatus.UNAUTHORIZED).json({message: "invalid user or password"})
@@ -94,7 +94,7 @@ const verifyToken = async (req, res) => {
 
       // Return user data (excluding password/token)
       return res.status(httpStatus.OK).json({
-         user: { id: user._id, name: user.name, username: user.username }
+         user: { id: user._id, name: user.name, username: user.username, condition: user.condition }
       });
    } catch (e) {
       return res.status(500).json({ message: `Something went wrong ${e}` });
@@ -106,4 +106,30 @@ const logout = (req, res) => {
    return res.status(httpStatus.OK).json({ message: "Logged out successfully" });
 }
 
-export { login, register, verifyToken, logout }
+const updateCondition = async (req, res) => {
+   const token = req.cookies.token;
+   const { condition } = req.body;
+
+   if (!token) {
+      return res.status(httpStatus.UNAUTHORIZED).json({ message: "No token provided" });
+   }
+
+   try {
+      const user = await User.findOne({ token });
+      if (!user) {
+         return res.status(httpStatus.UNAUTHORIZED).json({ message: "Invalid token" });
+      }
+
+      user.condition = condition;
+      await user.save();
+
+      return res.status(httpStatus.OK).json({
+         message: "Condition updated successfully",
+         user: { id: user._id, name: user.name, username: user.username, condition: user.condition }
+      });
+   } catch (e) {
+      return res.status(500).json({ message: `Something went wrong ${e}` });
+   }
+}
+
+export { login, register, verifyToken, logout, updateCondition }

@@ -26,10 +26,11 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        // Automatically redirects to the phase selection or dashboard
-        navigate('/phase');
-        // Force reload so App.jsx picks up the new user state if needed, or rely on App.jsx state. Let's just navigate.
-        window.location.reload();
+        if (data.user && data.user.condition) {
+          window.location.href = `/modules/${data.user.condition}`;
+        } else {
+          window.location.href = '/phase';
+        }
       } else {
         setError(data.message || 'Invalid credentials');
       }

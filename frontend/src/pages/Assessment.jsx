@@ -83,13 +83,25 @@ export default function Assessment() {
       const aiResult = data.parsedCategory || "anxiety";
       const learningPlan = data.parsedPlan || [];
 
+      // Save condition to backend
+      try {
+        await fetch('http://localhost:8000/api/users/update-condition', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ condition: aiResult.replace(/\s+/g, '') })
+        });
+      } catch (e) {
+        console.error("Failed to save condition", e);
+      }
+
       // Navigate to the learning plan page with the generated data
       navigate('/plan', { state: { category: aiResult, plan: learningPlan } });
 
     } catch (err) {
       console.error("Error fetching AI response", err);
       // Fallback
-      navigate('/modules/anxiety');
+      window.location.href = '/modules/anxiety';
     } finally {
       setLoading(false);
     }
