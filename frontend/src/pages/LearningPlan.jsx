@@ -8,8 +8,8 @@ export default function LearningPlan() {
   const { category = "anxiety", plan = [] } = location.state || {};
 
   const handleContinue = () => {
-    // For now, we map everything to the anxiety dashboard as the main dashboard
-    navigate('/dashboard');
+    const routeSuffix = category.replace(/\s+/g, '').toLowerCase();
+    navigate(`/modules/${routeSuffix}`);
   };
 
   return (

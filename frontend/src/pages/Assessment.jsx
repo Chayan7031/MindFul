@@ -89,7 +89,7 @@ export default function Assessment() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ condition: aiResult.replace(/\s+/g, '') })
+          body: JSON.stringify({ condition: aiResult.replace(/\s+/g, '').toLowerCase() })
         });
       } catch (e) {
         console.error("Failed to save condition", e);

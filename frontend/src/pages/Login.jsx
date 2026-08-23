@@ -27,7 +27,7 @@ export default function Login() {
 
       if (response.ok) {
         if (data.user && data.user.condition) {
-          window.location.href = `/modules/${data.user.condition}`;
+          window.location.href = `/modules/${data.user.condition.toLowerCase()}`;
         } else {
           window.location.href = '/phase';
         }

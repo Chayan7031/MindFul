@@ -43,7 +43,7 @@ function App() {
           if (data.user.condition) {
             // If they have a condition and try to visit home or login/signup, redirect to dashboard
             if (isAuthPage || isHomePage) {
-              navigate(`/modules/${data.user.condition}`, { replace: true });
+              navigate(`/modules/${data.user.condition.toLowerCase()}`, { replace: true });
             }
           } else {
             // If they don't have a condition but try to visit login/signup, redirect to phase selection

@@ -11,10 +11,10 @@ export default function ProtectedRoute({ user }) {
   if (location.pathname.startsWith('/modules/')) {
     const routeCondition = location.pathname.split('/')[2];
     // If routeCondition exists and does not match the user's condition
-    if (routeCondition && routeCondition !== user.condition) {
+    if (routeCondition && routeCondition.toLowerCase() !== (user.condition || '').toLowerCase()) {
        // If the user has a condition, redirect to it. Otherwise to phase selection.
        if (user.condition) {
-         return <Navigate to={`/modules/${user.condition}`} replace />;
+         return <Navigate to={`/modules/${user.condition.toLowerCase()}`} replace />;
        } else {
          return <Navigate to="/phase" replace />;
        }
