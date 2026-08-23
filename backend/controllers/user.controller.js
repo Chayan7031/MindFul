@@ -22,7 +22,19 @@ const login = async(req, res)=> {
 
             user.token = token;
             await user.save();
-            return res.status(httpStatus.OK).json({token: token})
+            
+            // Set httpOnly cookie for automatic login
+            res.cookie("token", token, { 
+               httpOnly: true, 
+               secure: process.env.NODE_ENV === "production", 
+               sameSite: "lax",
+               maxAge: 7 * 24 * 60 * 60 * 1000 // 1 week
+            });
+
+            return res.status(httpStatus.OK).json({
+               token: token,
+               user: { id: user._id, name: user.name, username: user.username }
+            })
          }else{
             return res.status(httpStatus.UNAUTHORIZED).json({message: "invalid user or password"})
          }
@@ -66,4 +78,32 @@ const register = async(req, res) =>{
   }
 }
 
-export {login, register}
+const verifyToken = async (req, res) => {
+   const token = req.cookies.token;
+   if (!token) {
+      return res.status(httpStatus.UNAUTHORIZED).json({ message: "No token provided" });
+   }
+
+   try {
+      const user = await User.findOne({ token });
+      if (!user) {
+         // Clear invalid cookie
+         res.clearCookie('token');
+         return res.status(httpStatus.UNAUTHORIZED).json({ message: "Invalid token" });
+      }
+
+      // Return user data (excluding password/token)
+      return res.status(httpStatus.OK).json({
+         user: { id: user._id, name: user.name, username: user.username }
+      });
+   } catch (e) {
+      return res.status(500).json({ message: `Something went wrong ${e}` });
+   }
+}
+
+const logout = (req, res) => {
+   res.clearCookie('token');
+   return res.status(httpStatus.OK).json({ message: "Logged out successfully" });
+}
+
+export { login, register, verifyToken, logout }
