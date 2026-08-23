@@ -1,12 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useMutation, gql } from '@apollo/client';
 import BoxBreathing from '../components/modules/BoxBreathing';
 import GroundingExercise from '../components/modules/GroundingExercise';
 import CognitiveReframe from '../components/modules/CognitiveReframe';
 
+const SAVE_PROGRESS = gql`
+  mutation SaveModuleProgress($userId: ID!, $moduleType: String!, $initialScore: Int!, $finalScore: Int!) {
+    saveModuleProgress(userId: $userId, moduleType: $moduleType, initialScore: $initialScore, finalScore: $finalScore) {
+      id
+    }
+  }
+`;
+
+
 export default function AnxietyModule() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
+  const [saveProgress] = useMutation(SAVE_PROGRESS);
+
   
   // State for all collected data throughout the module
   const [data, setData] = useState({
@@ -306,9 +318,27 @@ export default function AnxietyModule() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <button className="w-full py-3 rounded-full bg-primary text-white font-medium hover:bg-primary-hover transition-colors">
+            <button 
+              onClick={async () => {
+                try {
+                  await saveProgress({
+                    variables: {
+                      userId: "60d5ecb8b392d733c8b12345",
+                      moduleType: "Anxiety",
+                      initialScore: data.initialAnxiety,
+                      finalScore: data.finalAnxiety
+                    }
+                  });
+                  navigate('/modules/anxiety'); // Go to dashboard route
+                } catch (err) {
+                  console.error("Error saving progress:", err);
+                }
+              }}
+              className="w-full py-3 rounded-full bg-primary text-white font-medium hover:bg-primary-hover transition-colors"
+            >
               Save Reflection
             </button>
+
             <button onClick={() => navigate('/')} className="w-full py-3 rounded-full bg-secondary text-text-dark font-medium hover:bg-secondary/70 transition-colors">
               Return to Dashboard
             </button>

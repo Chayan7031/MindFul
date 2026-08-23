@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import PhaseSelection from './pages/PhaseSelection';
 import Assessment from './pages/Assessment';
+import LearningPlan from './pages/LearningPlan';
 import AnxietyDashboard from './pages/AnxietyDashboard';
 import CheckInModule from './pages/modules/anxiety/CheckInModule';
 import BreathingModule from './pages/modules/anxiety/BreathingModule';
@@ -54,6 +55,10 @@ function App() {
           <Route path="/signup" element={<SignUp />} />
           <Route path="/phase" element={<PhaseSelection />} />
           <Route path="/assessment" element={<Assessment />} />
+          <Route path="/plan" element={<LearningPlan />} />
+          
+          {/* Main Dashboard (Mapped to Anxiety Dashboard for now) */}
+          <Route path="/dashboard" element={<AnxietyDashboard />} />
           
           {/* Anxiety Dashboard & Modules */}
           <Route path="/modules/anxiety" element={<AnxietyDashboard />} />
