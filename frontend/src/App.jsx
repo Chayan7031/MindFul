@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -12,11 +13,39 @@ import ReframingModule from './pages/modules/anxiety/ReframingModule';
 import Navbar from './components/Navbar';
 
 function App() {
+  const [user, setUser] = useState(null);
+  const [loadingAuth, setLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    // Check if user has a valid cookie token for auto-login
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/api/users/verify', {
+          credentials: 'include'
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setUser(data.user);
+        }
+      } catch (err) {
+        console.error("Auto-login failed:", err);
+      } finally {
+        setLoadingAuth(false);
+      }
+    };
+    
+    checkAuth();
+  }, []);
+
+  if (loadingAuth) {
+    return <div className="min-h-screen flex items-center justify-center bg-[#f7faf7] text-primary">Loading...</div>;
+  }
+
   return (
     <div className="relative min-h-screen flex flex-col overflow-hidden">
       <div className="flex flex-col min-h-screen px-8 max-w-7xl mx-auto w-full">
         {/* Navbar */}
-        <Navbar />
+        <Navbar user={user} />
 
         {/* Page Content */}
         <Routes>

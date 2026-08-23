@@ -1,6 +1,45 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
 export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:8000/api/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit', // We'll send credentials to get the cookie, but the login request itself might not need it. Actually, wait.
+        // To set cookies from a different port, we need credentials: 'include'
+        credentials: 'include',
+        body: JSON.stringify({ username: email, password })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // Automatically redirects to the phase selection or dashboard
+        navigate('/phase');
+        // Force reload so App.jsx picks up the new user state if needed, or rely on App.jsx state. Let's just navigate.
+        window.location.reload();
+      } else {
+        setError(data.message || 'Invalid credentials');
+      }
+    } catch (err) {
+      setError('Network error, please try again later');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="flex-1 flex flex-col justify-center items-center py-16 px-4 w-full max-w-md mx-auto">
       <div className="w-full bg-white/50 backdrop-blur-sm p-8 rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-secondary/50">
@@ -11,12 +50,16 @@ export default function Login() {
           Please enter your details to sign in.
         </p>
 
-        <form className="flex flex-col gap-5">
+        {error && <div className="mb-4 text-red-500 text-sm text-center">{error}</div>}
+
+        <form onSubmit={handleLogin} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="email" className="text-sm font-medium text-text-dark ml-1">Email</label>
+            <label htmlFor="email" className="text-sm font-medium text-text-dark ml-1">Email / Username</label>
             <input 
-              type="email" 
+              type="text" 
               id="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
               placeholder="Enter your email" 
               className="px-4 py-3 rounded-2xl bg-white border border-secondary focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-text-dark placeholder-text-light/60"
             />
@@ -27,6 +70,8 @@ export default function Login() {
             <input 
               type="password" 
               id="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
               placeholder="••••••••" 
               className="px-4 py-3 rounded-2xl bg-white border border-secondary focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-text-dark placeholder-text-light/60"
             />
@@ -41,9 +86,10 @@ export default function Login() {
           </div>
 
           <button 
-            type="button"
-            className="mt-4 bg-primary text-white text-lg px-6 py-3.5 rounded-full font-medium transition-all cursor-pointer shadow-[0_4px_14px_rgba(140,179,140,0.3)] hover:bg-primary-hover hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(140,179,140,0.4)]">
-            Sign in
+            type="submit"
+            disabled={loading}
+            className="mt-4 bg-primary text-white text-lg px-6 py-3.5 rounded-full font-medium transition-all cursor-pointer shadow-[0_4px_14px_rgba(140,179,140,0.3)] hover:bg-primary-hover hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(140,179,140,0.4)] disabled:opacity-70">
+            {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 

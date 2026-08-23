@@ -88,7 +88,7 @@ export default function PhaseSelection() {
 
       <button 
         disabled={!selectedPhase}
-        onClick={() => selectedPhase && navigate('/assessment')}
+        onClick={() => selectedPhase && navigate('/assessment', { state: { phase: selectedPhase } })}
         className={`px-12 py-4 rounded-full font-medium tracking-wide transition-all ${
           selectedPhase 
             ? 'bg-text-dark text-white cursor-pointer hover:bg-text-dark/90 shadow-lg hover:-translate-y-0.5' 

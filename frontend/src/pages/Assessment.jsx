@@ -1,35 +1,157 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+
+const questions = [
+  "How often do you feel overwhelmed by your daily responsibilities or find it difficult to cope with pressure?",
+  "How often do you experience excessive worry, restlessness, or physical tension when thinking about the future?",
+  "How often do you feel sad, unmotivated, or lose interest in activities you usually enjoy?",
+  "How often do you avoid social gatherings or worry excessively about being judged by others?",
+  "How often have you felt physically or emotionally exhausted because of the pressure you are experiencing?"
+];
+
+const options = [
+  { text: "Never", value: 1 },
+  { text: "Sometimes", value: 2 },
+  { text: "Often", value: 3 },
+  { text: "Nearly every day", value: 4 }
+];
 
 export default function Assessment() {
   const [step, setStep] = useState(1);
+  const [scores, setScores] = useState({});
+  const [crisisAnswer, setCrisisAnswer] = useState(null);
+  const [isCrisis, setIsCrisis] = useState(false);
+  const [loading, setLoading] = useState(false);
+  
   const navigate = useNavigate();
+  const location = useLocation();
+  const phase = location.state?.phase || 'unknown';
 
-  // State to store answers
-  const [answers, setAnswers] = useState({
-    feeling: '',
-    sleep: '',
-    goal: ''
-  });
-
-  const handleNext = () => {
-    if (step < 3) setStep(step + 1);
-    else {
-      // Submit form and navigate to a results/dashboard page
-      console.log('Assessment complete:', answers);
-      // For now, route back to home or a success page. Let's route to home.
-      navigate('/');
+  const handleNext = async () => {
+    if (step <= 5) {
+      setStep(step + 1);
+    } else if (step === 6) {
+      if (crisisAnswer === 'Yes') {
+        setIsCrisis(true);
+      } else {
+        await submitAssessment();
+      }
     }
   };
 
   const handleBack = () => {
-    if (step > 1) setStep(step - 1);
-    else navigate('/phase');
+    if (step > 1) {
+      if (isCrisis) setIsCrisis(false);
+      else setStep(step - 1);
+    } else {
+      navigate('/phase');
+    }
   };
 
-  const updateAnswer = (field, value) => {
-    setAnswers({ ...answers, [field]: value });
+  const submitAssessment = async () => {
+    setLoading(true);
+    
+    // Construct the prompt for the LLM
+    const prompt = `The user is in the life phase: ${phase}. 
+    Here are their psychological assessment scores (1=Never, 4=Nearly every day):
+    Q1 (Stress & Pressure): ${scores[1]}
+    Q2 (Anxiety & Worry): ${scores[2]}
+    Q3 (Low Mood & Apathy): ${scores[3]}
+    Q4 (Social Anxiety & Avoidance): ${scores[4]}
+    Q5 (Sleep & Insomnia): ${scores[5]}
+    
+    Based on these responses and their life phase, categorize their primary psychological state.
+    YOU MUST REPLY WITH EXACTLY ONE OF THESE EXACT PHRASES AND NOTHING ELSE:
+    Stress
+    Anxiety
+    Low mood
+    Social situations
+    Sleep`;
+
+    try {
+      const response = await fetch('http://localhost:8000/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: prompt })
+      });
+
+      const data = await response.json();
+      
+      // Extract Gemini's response text
+      // Assuming data structure: { candidates: [{ content: { parts: [{ text: "..." }] } }] }
+      let aiResult = "";
+      if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+        aiResult = data.candidates[0].content.parts[0].text.trim().toLowerCase();
+      } else {
+        // Fallback
+        aiResult = "anxiety";
+      }
+
+      // Route based on result
+      // "low mood" -> "/modules/lowmood"
+      // "social situations" -> "/modules/socialsituations"
+      const routeSuffix = aiResult.replace(/\s+/g, '');
+      navigate(`/modules/${routeSuffix}`);
+
+    } catch (err) {
+      console.error("Error fetching AI response", err);
+      // Fallback
+      navigate('/modules/anxiety');
+    } finally {
+      setLoading(false);
+    }
   };
+
+  if (isCrisis) {
+    return (
+      <main className="flex-1 flex flex-col justify-center items-center py-12 px-4 w-full">
+        <div className="w-full max-w-xl bg-red-50 p-8 rounded-3xl border border-red-200 text-center shadow-lg">
+          <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-6">
+            ⚠️
+          </div>
+          <h2 className="text-2xl font-bold text-red-800 mb-4">You are not alone.</h2>
+          <p className="text-red-900 mb-8">
+            It sounds like you are going through a very difficult time. Your safety is the most important thing right now. Please reach out to someone who can help immediately.
+          </p>
+          
+          <div className="bg-white p-6 rounded-xl border border-red-100 mb-6 text-left">
+            <h3 className="font-bold text-gray-800 mb-2">Emergency Contacts</h3>
+            <ul className="space-y-4">
+              <li className="flex justify-between items-center pb-2 border-b">
+                <span className="text-gray-600">National Suicide Prevention Lifeline</span>
+                <a href="tel:988" className="font-bold text-red-600 bg-red-50 px-4 py-2 rounded-lg">988</a>
+              </li>
+              <li className="flex justify-between items-center pb-2 border-b">
+                <span className="text-gray-600">Crisis Text Line</span>
+                <span className="font-bold text-red-600 bg-red-50 px-4 py-2 rounded-lg">Text HOME to 741741</span>
+              </li>
+              <li className="flex justify-between items-center">
+                <span className="text-gray-600">Emergency Services</span>
+                <a href="tel:911" className="font-bold text-red-600 bg-red-50 px-4 py-2 rounded-lg">911</a>
+              </li>
+            </ul>
+          </div>
+          
+          <button 
+            onClick={() => setIsCrisis(false)}
+            className="text-gray-500 hover:text-gray-700 underline text-sm"
+          >
+            Go back to the assessment
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (loading) {
+    return (
+      <main className="flex-1 flex flex-col justify-center items-center py-12 px-4 w-full">
+        <div className="w-16 h-16 border-4 border-secondary border-t-primary rounded-full animate-spin mb-6"></div>
+        <h2 className="text-xl font-serif text-text-dark">Analyzing your responses...</h2>
+        <p className="text-text-light text-sm mt-2">Our AI is designing the best path for you.</p>
+      </main>
+    );
+  }
 
   return (
     <main className="flex-1 flex flex-col justify-center items-center py-12 px-4 w-full max-w-4xl mx-auto">
@@ -37,13 +159,13 @@ export default function Assessment() {
       {/* Progress Bar */}
       <div className="w-full max-w-2xl mb-12">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-medium text-text-light uppercase tracking-wider">Step {step} of 3</span>
-          <span className="text-sm font-medium text-text-light">{Math.round((step / 3) * 100)}% Completed</span>
+          <span className="text-sm font-medium text-text-light uppercase tracking-wider">Question {step} of 6</span>
+          <span className="text-sm font-medium text-text-light">{Math.round((step / 6) * 100)}%</span>
         </div>
         <div className="h-2 w-full bg-secondary/50 rounded-full overflow-hidden">
           <div 
             className="h-full bg-primary transition-all duration-500 ease-in-out"
-            style={{ width: `${(step / 3) * 100}%` }}
+            style={{ width: `${(step / 6) * 100}%` }}
           ></div>
         </div>
       </div>
@@ -51,99 +173,57 @@ export default function Assessment() {
       {/* Card Container */}
       <div className="w-full max-w-2xl bg-white/70 backdrop-blur-md p-8 md:p-12 rounded-[2.5rem] shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-secondary/50 relative overflow-hidden">
         
-        {/* Step 1: Emotional State */}
-        {step === 1 && (
-          <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            <h2 className="font-serif text-3xl md:text-4xl font-semibold text-text-dark mb-4 tracking-tight leading-tight">
-              How have you been feeling over the past two weeks?
+        {step <= 5 ? (
+          <div className="animate-in fade-in slide-in-from-right-4 duration-500 key={step}">
+            <h2 className="font-serif text-2xl md:text-3xl font-semibold text-text-dark mb-8 tracking-tight leading-relaxed">
+              {questions[step - 1]}
             </h2>
-            <p className="text-text-light mb-8">
-              Take a moment to reflect on your general mood and emotional baseline recently.
-            </p>
             
             <div className="flex flex-col gap-3">
-              {[
-                "Mostly positive and balanced",
-                "Experiencing occasional stress or anxiety",
-                "Frequently overwhelmed or down",
-                "Numb or disconnected from my emotions"
-              ].map((option, i) => (
+              {options.map((opt) => (
                 <button
-                  key={i}
-                  onClick={() => updateAnswer('feeling', option)}
-                  className={`text-left px-6 py-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
-                    answers.feeling === option 
+                  key={opt.value}
+                  onClick={() => setScores({ ...scores, [step]: opt.value })}
+                  className={`text-left px-6 py-4 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center gap-4 ${
+                    scores[step] === opt.value 
                       ? 'bg-primary/10 border-primary text-text-dark shadow-sm' 
                       : 'bg-white border-secondary/60 text-text-light hover:border-primary/40 hover:bg-white'
                   }`}
                 >
-                  <span className="font-medium">{option}</span>
+                  <div className={`w-6 h-6 rounded-full border flex flex-shrink-0 items-center justify-center ${
+                    scores[step] === opt.value ? 'border-primary bg-primary' : 'border-gray-300'
+                  }`}>
+                    {scores[step] === opt.value && <div className="w-2 h-2 bg-white rounded-full"></div>}
+                  </div>
+                  <span className="font-medium text-lg">{opt.text}</span>
                 </button>
               ))}
             </div>
           </div>
-        )}
-
-        {/* Step 2: Physical/Lifestyle Impact */}
-        {step === 2 && (
+        ) : (
+          // Step 6: Crisis Question
           <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            <h2 className="font-serif text-3xl md:text-4xl font-semibold text-text-dark mb-4 tracking-tight leading-tight">
-              How would you describe your sleep and energy levels?
+            <h2 className="font-serif text-2xl md:text-3xl font-semibold text-text-dark mb-8 tracking-tight leading-relaxed">
+              Are you currently in immediate danger or thinking about seriously harming yourself or someone else?
             </h2>
-            <p className="text-text-light mb-8">
-              Our mental health deeply connects with our physical well-being.
-            </p>
             
             <div className="flex flex-col gap-3">
-              {[
-                "I sleep well and wake up rested",
-                "My sleep is restless, but I manage",
-                "I struggle to fall or stay asleep",
-                "I feel constantly exhausted regardless of sleep"
-              ].map((option, i) => (
+              {['No', "I'm not sure", 'Yes'].map((opt) => (
                 <button
-                  key={i}
-                  onClick={() => updateAnswer('sleep', option)}
-                  className={`text-left px-6 py-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
-                    answers.sleep === option 
+                  key={opt}
+                  onClick={() => setCrisisAnswer(opt)}
+                  className={`text-left px-6 py-4 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center gap-4 ${
+                    crisisAnswer === opt 
                       ? 'bg-primary/10 border-primary text-text-dark shadow-sm' 
                       : 'bg-white border-secondary/60 text-text-light hover:border-primary/40 hover:bg-white'
                   }`}
                 >
-                  <span className="font-medium">{option}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Goals */}
-        {step === 3 && (
-          <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            <h2 className="font-serif text-3xl md:text-4xl font-semibold text-text-dark mb-4 tracking-tight leading-tight">
-              What are you hoping to achieve with MindFul?
-            </h2>
-            <p className="text-text-light mb-8">
-              Understanding your goal helps us tailor the most effective guidance for your journey.
-            </p>
-            
-            <div className="flex flex-col gap-3">
-              {[
-                "Develop better coping strategies for stress",
-                "Improve my relationships and communication",
-                "Heal from past trauma or continuous burnout",
-                "Just looking for a safe space to vent and reflect"
-              ].map((option, i) => (
-                <button
-                  key={i}
-                  onClick={() => updateAnswer('goal', option)}
-                  className={`text-left px-6 py-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
-                    answers.goal === option 
-                      ? 'bg-primary/10 border-primary text-text-dark shadow-sm' 
-                      : 'bg-white border-secondary/60 text-text-light hover:border-primary/40 hover:bg-white'
-                  }`}
-                >
-                  <span className="font-medium">{option}</span>
+                  <div className={`w-6 h-6 rounded-full border flex flex-shrink-0 items-center justify-center ${
+                    crisisAnswer === opt ? 'border-primary bg-primary' : 'border-gray-300'
+                  }`}>
+                    {crisisAnswer === opt && <div className="w-2 h-2 bg-white rounded-full"></div>}
+                  </div>
+                  <span className="font-medium text-lg">{opt}</span>
                 </button>
               ))}
             </div>
@@ -163,18 +243,14 @@ export default function Assessment() {
         
         <button 
           onClick={handleNext}
-          disabled={
-            (step === 1 && !answers.feeling) || 
-            (step === 2 && !answers.sleep) || 
-            (step === 3 && !answers.goal)
-          }
+          disabled={(step <= 5 && !scores[step]) || (step === 6 && !crisisAnswer)}
           className={`px-10 py-3.5 rounded-full font-medium tracking-wide transition-all ${
-            ((step === 1 && answers.feeling) || (step === 2 && answers.sleep) || (step === 3 && answers.goal))
+            ((step <= 5 && scores[step]) || (step === 6 && crisisAnswer))
               ? 'bg-primary text-white cursor-pointer hover:bg-primary-hover shadow-[0_4px_14px_rgba(140,179,140,0.3)] hover:-translate-y-0.5' 
               : 'bg-secondary text-text-light/50 cursor-not-allowed'
           }`}
         >
-          {step === 3 ? 'FINISH' : 'NEXT'}
+          {step === 6 ? (crisisAnswer === 'Yes' ? 'GET HELP' : 'FINISH') : 'NEXT'}
         </button>
       </div>
 
