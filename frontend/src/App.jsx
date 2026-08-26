@@ -17,6 +17,7 @@ import GroundingModule from './pages/modules/anxiety/GroundingModule';
 import ReframingModule from './pages/modules/anxiety/ReframingModule';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import Footer from './components/Footer';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -70,39 +71,44 @@ function App() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-hidden">
-      <div className="flex flex-col min-h-screen px-8 max-w-7xl mx-auto w-full">
+    <div className="relative min-h-screen flex flex-col overflow-hidden bg-[#f7faf7]">
+      <div className="flex flex-col flex-1 px-8 max-w-7xl mx-auto w-full">
         {/* Navbar */}
         <Navbar user={user} />
 
         {/* Page Content */}
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<SignUp />} />
-          
-          {/* Protected Routes */}
-          <Route element={<ProtectedRoute user={user} />}>
-            <Route path="/phase" element={<PhaseSelection />} />
-            <Route path="/assessment" element={<Assessment />} />
-            <Route path="/plan" element={<LearningPlan />} />
+        <div className="flex-1 flex flex-col">
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignUp />} />
             
-            {/* Condition Dashboards */}
-            <Route path="/modules/anxiety" element={<AnxietyDashboard />} />
-            <Route path="/modules/stress" element={<StressDashboard />} />
-            <Route path="/modules/lowmood" element={<LowMoodDashboard />} />
-            <Route path="/modules/socialsituations" element={<SocialSituationsDashboard />} />
-            <Route path="/modules/sleep" element={<SleepDashboard />} />
-            
-            {/* Anxiety Modules */}
-            <Route path="/modules/anxiety/checkin" element={<CheckInModule />} />
-            <Route path="/modules/anxiety/breathing" element={<BreathingModule />} />
-            <Route path="/modules/anxiety/grounding" element={<GroundingModule />} />
-            <Route path="/modules/anxiety/reframing" element={<ReframingModule />} />
-          </Route>
-        </Routes>
+            {/* Protected Routes */}
+            <Route element={<ProtectedRoute user={user} />}>
+              <Route path="/phase" element={<PhaseSelection />} />
+              <Route path="/assessment" element={<Assessment />} />
+              <Route path="/plan" element={<LearningPlan />} />
+              
+              {/* Condition Dashboards */}
+              <Route path="/modules/anxiety" element={<AnxietyDashboard />} />
+              <Route path="/modules/stress" element={<StressDashboard />} />
+              <Route path="/modules/lowmood" element={<LowMoodDashboard />} />
+              <Route path="/modules/socialsituations" element={<SocialSituationsDashboard />} />
+              <Route path="/modules/sleep" element={<SleepDashboard />} />
+              
+              {/* Anxiety Modules */}
+              <Route path="/modules/anxiety/checkin" element={<CheckInModule />} />
+              <Route path="/modules/anxiety/breathing" element={<BreathingModule />} />
+              <Route path="/modules/anxiety/grounding" element={<GroundingModule />} />
+              <Route path="/modules/anxiety/reframing" element={<ReframingModule />} />
+            </Route>
+          </Routes>
+        </div>
       </div>
+      
+      {/* Universal Footer */}
+      <Footer />
     </div>
   );
 }
