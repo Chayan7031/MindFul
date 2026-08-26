@@ -7,10 +7,11 @@ import PhaseSelection from './pages/PhaseSelection';
 import Assessment from './pages/Assessment';
 import LearningPlan from './pages/LearningPlan';
 import AnxietyDashboard from './pages/AnxietyDashboard';
-import StressDashboard from './pages/StressDashboard';
-import LowMoodDashboard from './pages/LowMoodDashboard';
-import SocialSituationsDashboard from './pages/SocialSituationsDashboard';
-import SleepDashboard from './pages/SleepDashboard';
+import OcdDashboard from './pages/OcdDashboard';
+import DepressionDashboard from './pages/DepressionDashboard';
+import BipolarDashboard from './pages/BipolarDashboard';
+import PsychosisDashboard from './pages/PsychosisDashboard';
+import EatingDisordersDashboard from './pages/EatingDisordersDashboard';
 import CheckInModule from './pages/modules/anxiety/CheckInModule';
 import BreathingModule from './pages/modules/anxiety/BreathingModule';
 import GroundingModule from './pages/modules/anxiety/GroundingModule';
@@ -92,10 +93,11 @@ function App() {
               
               {/* Condition Dashboards */}
               <Route path="/modules/anxiety" element={<AnxietyDashboard />} />
-              <Route path="/modules/stress" element={<StressDashboard />} />
-              <Route path="/modules/lowmood" element={<LowMoodDashboard />} />
-              <Route path="/modules/socialsituations" element={<SocialSituationsDashboard />} />
-              <Route path="/modules/sleep" element={<SleepDashboard />} />
+              <Route path="/modules/ocd" element={<OcdDashboard />} />
+              <Route path="/modules/depression" element={<DepressionDashboard />} />
+              <Route path="/modules/bipolar" element={<BipolarDashboard />} />
+              <Route path="/modules/psychosis" element={<PsychosisDashboard />} />
+              <Route path="/modules/eatingdisorders" element={<EatingDisordersDashboard />} />
               
               {/* Anxiety Modules */}
               <Route path="/modules/anxiety/checkin" element={<CheckInModule />} />

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery, gql } from '@apollo/client';
 
 const GET_USER_PROGRESS = gql`
@@ -14,10 +14,11 @@ const GET_USER_PROGRESS = gql`
   }
 `;
 
-export default function SleepDashboard() {
+
+export default function EatingDisordersDashboard() {
   const navigate = useNavigate();
 
-  const { data } = useQuery(GET_USER_PROGRESS, {
+  const { data, loading, error } = useQuery(GET_USER_PROGRESS, {
     variables: { userId: "60d5ecb8b392d733c8b12345" },
     fetchPolicy: 'network-only'
   });
@@ -35,49 +36,50 @@ export default function SleepDashboard() {
       }
     });
   } else {
+    // Mock data fallback if no real data
     chartData = [
-      { name: 'Mon', before: 7, after: 3 },
-      { name: 'Tue', before: 6, after: 3 },
+      { name: 'Mon', before: 8, after: 6 },
+      { name: 'Tue', before: 7, after: 5 },
       { name: 'Wed', before: 8, after: 4 },
-      { name: 'Thu', before: 5, after: 2 },
+      { name: 'Thu', before: 6, after: 3 },
       { name: 'Fri', before: 7, after: 4 },
-      { name: 'Sat', before: 6, after: 2 },
-      { name: 'Sun', before: 5, after: 2 },
+      { name: 'Sat', before: 5, after: 2 },
+      { name: 'Sun', before: 6, after: 3 },
     ];
   }
 
 
   const modules = [
     {
-      id: 'routine',
-      title: 'Wind-Down Routine',
-      description: 'Prepare your body and mind for a restful night.',
-      icon: '🌙',
-      route: '/modules/sleep/routine',
+      id: 'checkin',
+      title: 'State Check-In',
+      description: 'Identify your current emotional and physical state.',
+      icon: '📊',
+      route: '/modules/anxiety/checkin',
       status: 'Start'
     },
     {
-      id: 'braindump',
-      title: 'Nighttime Brain Dump',
-      description: 'Clear racing thoughts by writing them down before bed.',
+      id: 'breathing',
+      title: 'Somatic Reset',
+      description: 'Slow your nervous system with guided box breathing.',
+      icon: '🫁',
+      route: '/modules/anxiety/breathing',
+      status: 'Start'
+    },
+    {
+      id: 'grounding',
+      title: 'Grounding 5-4-3-2-1',
+      description: 'Bring your awareness back to the present moment.',
+      icon: '👁️',
+      route: '/modules/anxiety/grounding',
+      status: 'Start'
+    },
+    {
+      id: 'reframing',
+      title: 'Cognitive Reframe',
+      description: 'Examine worries and build a balanced perspective.',
       icon: '🧠',
-      route: '/modules/sleep/braindump',
-      status: 'Start'
-    },
-    {
-      id: 'hygiene',
-      title: 'Sleep Hygiene Checklist',
-      description: 'Optimize your environment for deep, uninterrupted sleep.',
-      icon: '🛏️',
-      route: '/modules/sleep/hygiene',
-      status: 'Start'
-    },
-    {
-      id: 'meditation',
-      title: 'Sleep Meditation',
-      description: 'A guided body scan to help you drift off effortlessly.',
-      icon: '🎧',
-      route: '/modules/sleep/meditation',
+      route: '/modules/anxiety/reframing',
       status: 'Start'
     }
   ];
@@ -87,9 +89,9 @@ export default function SleepDashboard() {
       
       {/* Header */}
       <div className="w-full mb-10 animate-in fade-in">
-        <h1 className="font-serif text-4xl md:text-5xl font-semibold text-text-dark mb-4">Sleep & Rest Dashboard</h1>
+        <h1 className="font-serif text-4xl md:text-5xl font-semibold text-text-dark mb-4">Eating Disorders Dashboard</h1>
         <p className="text-xl text-text-light max-w-2xl">
-          Welcome back. Choose a module to quiet your mind and prepare for deep rest.
+          Welcome back. Choose a module to build healthy relationships with food and body.
         </p>
       </div>
 
@@ -130,7 +132,7 @@ export default function SleepDashboard() {
         <div className="lg:col-span-1 animate-in slide-in-from-right-4 duration-700">
           <div className="bg-white/70 backdrop-blur-md p-8 rounded-3xl border border-secondary/50 shadow-sm h-full flex flex-col">
             <h2 className="text-xl font-bold text-text-dark mb-2">Your Progress</h2>
-            <p className="text-text-light text-sm mb-8">Restlessness before and after sessions.</p>
+            <p className="text-text-light text-sm mb-8">Urge intensity before and after sessions.</p>
             
             <div className="flex-1 min-h-[250px] w-full">
               <ResponsiveContainer width="100%" height="100%">
