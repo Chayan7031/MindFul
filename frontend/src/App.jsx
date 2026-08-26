@@ -70,39 +70,61 @@ function App() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-hidden">
-      <div className="flex flex-col min-h-screen px-8 max-w-7xl mx-auto w-full">
-        {/* Navbar */}
+    <div className="relative min-h-screen flex flex-col overflow-x-hidden">
+      {/* Navbar — always constrained */}
+      <div className="px-8 max-w-7xl mx-auto w-full">
         <Navbar user={user} />
-
-        {/* Page Content */}
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<SignUp />} />
-          
-          {/* Protected Routes */}
-          <Route element={<ProtectedRoute user={user} />}>
-            <Route path="/phase" element={<PhaseSelection />} />
-            <Route path="/assessment" element={<Assessment />} />
-            <Route path="/plan" element={<LearningPlan />} />
-            
-            {/* Condition Dashboards */}
-            <Route path="/modules/anxiety" element={<AnxietyDashboard />} />
-            <Route path="/modules/stress" element={<StressDashboard />} />
-            <Route path="/modules/lowmood" element={<LowMoodDashboard />} />
-            <Route path="/modules/socialsituations" element={<SocialSituationsDashboard />} />
-            <Route path="/modules/sleep" element={<SleepDashboard />} />
-            
-            {/* Anxiety Modules */}
-            <Route path="/modules/anxiety/checkin" element={<CheckInModule />} />
-            <Route path="/modules/anxiety/breathing" element={<BreathingModule />} />
-            <Route path="/modules/anxiety/grounding" element={<GroundingModule />} />
-            <Route path="/modules/anxiety/reframing" element={<ReframingModule />} />
-          </Route>
-        </Routes>
       </div>
+
+      {/* Page Content */}
+      <Routes>
+        {/* Home — full width, no container */}
+        <Route path="/" element={<Home />} />
+
+        {/* Auth routes — constrained */}
+        <Route path="/login" element={
+          <div className="flex flex-col min-h-[calc(100vh-100px)] px-8 max-w-7xl mx-auto w-full">
+            <Login />
+          </div>
+        } />
+        <Route path="/signup" element={
+          <div className="flex flex-col min-h-[calc(100vh-100px)] px-8 max-w-7xl mx-auto w-full">
+            <SignUp />
+          </div>
+        } />
+        
+        {/* Protected Routes — constrained */}
+        <Route element={<ProtectedRoute user={user} />}>
+          <Route path="/phase" element={
+            <div className="flex flex-col min-h-[calc(100vh-100px)] px-8 max-w-7xl mx-auto w-full">
+              <PhaseSelection />
+            </div>
+          } />
+          <Route path="/assessment" element={
+            <div className="flex flex-col min-h-[calc(100vh-100px)] px-8 max-w-7xl mx-auto w-full">
+              <Assessment />
+            </div>
+          } />
+          <Route path="/plan" element={
+            <div className="flex flex-col min-h-[calc(100vh-100px)] px-8 max-w-7xl mx-auto w-full">
+              <LearningPlan />
+            </div>
+          } />
+          
+          {/* Condition Dashboards */}
+          <Route path="/modules/anxiety" element={<AnxietyDashboard />} />
+          <Route path="/modules/stress" element={<StressDashboard />} />
+          <Route path="/modules/lowmood" element={<LowMoodDashboard />} />
+          <Route path="/modules/socialsituations" element={<SocialSituationsDashboard />} />
+          <Route path="/modules/sleep" element={<SleepDashboard />} />
+          
+          {/* Anxiety Modules */}
+          <Route path="/modules/anxiety/checkin" element={<CheckInModule />} />
+          <Route path="/modules/anxiety/breathing" element={<BreathingModule />} />
+          <Route path="/modules/anxiety/grounding" element={<GroundingModule />} />
+          <Route path="/modules/anxiety/reframing" element={<ReframingModule />} />
+        </Route>
+      </Routes>
     </div>
   );
 }
