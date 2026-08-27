@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 export default function Navbar({ user }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+  const textColorClass = isHome ? 'text-white' : 'text-text-dark';
   
   const handleLogout = async () => {
     try {
@@ -17,7 +20,7 @@ export default function Navbar({ user }) {
     }
   };
 
-  const AssessmentButton = ({ mobile }) => (
+  const renderAssessmentButton = (mobile) => (
     <Link 
       to="/phase"
       onClick={() => setIsMenuOpen(false)}
@@ -30,16 +33,16 @@ export default function Navbar({ user }) {
   return (
     <div className="sticky top-4 md:top-6 z-50 mb-8 mt-2 md:mt-4">
       {/* Subtle Sage Tint Glass Navbar */}
-      <header className="flex justify-between items-center py-3 px-5 md:px-8 bg-primary/5 backdrop-blur-md border border-primary/10 shadow-[0_4px_20px_rgba(140,179,140,0.08)] rounded-2xl md:rounded-full transition-all">
+      <header className={`flex justify-between items-center py-3 px-5 md:px-8 ${isHome ? 'bg-white/10 border-white/20 shadow-[0_4px_30px_rgba(0,0,0,0.1)]' : 'bg-primary/10 border-primary/20 shadow-[0_4px_30px_rgba(140,179,140,0.15)]'} backdrop-blur-xl border rounded-2xl md:rounded-full transition-all`}>
         
         {/* Logo */}
-        <Link to="/" onClick={() => setIsMenuOpen(false)} className="font-serif text-2xl md:text-3xl font-semibold text-text-dark tracking-tight hover:opacity-80 transition-opacity">
+        <Link to="/" onClick={() => setIsMenuOpen(false)} className={`font-serif text-2xl md:text-3xl font-semibold ${textColorClass} tracking-tight hover:opacity-80 transition-opacity`}>
           MindFul
         </Link>
         
         {/* Mobile Hamburger */}
         <button 
-          className="md:hidden p-2 text-text-dark rounded-full hover:bg-primary/10 transition-colors" 
+          className={`md:hidden p-2 ${textColorClass} rounded-full hover:bg-primary/10 transition-colors`} 
           onClick={() => setIsMenuOpen(!isMenuOpen)}
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,15 +60,15 @@ export default function Navbar({ user }) {
           {/* User Controls */}
           {user ? (
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 bg-white/40 px-4 py-2 rounded-full border border-primary/10 shadow-sm">
+              <div className={`flex items-center gap-2 ${isHome ? 'bg-white/20' : 'bg-white/40'} px-4 py-2 rounded-full border border-primary/10 shadow-sm`}>
                 <span className="bg-primary text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm">
                   {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                 </span>
-                <span className="text-text-dark font-medium text-sm">{user.name}</span>
+                <span className={`${textColorClass} font-medium text-sm`}>{user.name}</span>
               </div>
               <button 
                 onClick={handleLogout}
-                className="text-text-dark px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-primary/10 hover:shadow-sm"
+                className={`${textColorClass} px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-primary/10 hover:shadow-sm`}
               >
                 Logout
               </button>
@@ -74,13 +77,13 @@ export default function Navbar({ user }) {
             <div className="flex items-center gap-2">
               <Link 
                 to="/login"
-                className="text-text-dark px-5 py-2 rounded-full font-medium transition-all hover:bg-primary/10 text-sm"
+                className={`${textColorClass} px-5 py-2 rounded-full font-medium transition-all hover:bg-primary/10 text-sm`}
               >
                 Login
               </Link>
               <Link 
                 to="/signup"
-                className="bg-white/60 text-text-dark px-6 py-2 rounded-full font-medium transition-all hover:bg-white/90 border border-white/50 shadow-sm text-sm"
+                className={`bg-white/60 text-text-dark px-6 py-2 rounded-full font-medium transition-all hover:bg-white/90 border border-white/50 shadow-sm text-sm`}
               >
                 Sign up
               </Link>
@@ -88,8 +91,8 @@ export default function Navbar({ user }) {
           )}
           
           {/* Divider & Assessment Button on Far Right */}
-          <div className="h-6 w-px bg-text-dark/20 mx-2"></div>
-          <AssessmentButton />
+          <div className={`h-6 w-px ${isHome ? 'bg-white/20' : 'bg-text-dark/20'} mx-2`}></div>
+          {renderAssessmentButton(false)}
           
         </nav>
       </header>
@@ -127,7 +130,7 @@ export default function Navbar({ user }) {
            )}
            
            <div className="w-full h-px bg-primary/10 my-2"></div>
-           <AssessmentButton mobile={true} />
+           {renderAssessmentButton(true)}
         </div>
       )}
     </div>

@@ -28,7 +28,7 @@ export default function Footer() {
             <Link to="/" className="text-white/80 hover:text-white transition-colors text-xs md:text-sm">Home</Link>
             <Link to="/phase" className="text-white/80 hover:text-white transition-colors text-xs md:text-sm">Assessment</Link>
             <Link to="/login" className="text-white/80 hover:text-white transition-colors text-xs md:text-sm">Dashboard</Link>
-            {/* <Link to="#" className="text-white/80 hover:text-white transition-colors text-xs md:text-sm">Key Facts</Link> */}
+            <Link to="#" className="text-white/80 hover:text-white transition-colors text-xs md:text-sm">Key Facts</Link>
           </div>
 
           {/* Legal & Support */}

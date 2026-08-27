@@ -72,13 +72,14 @@ function App() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-hidden bg-[#f7faf7]">
-      <div className="flex flex-col flex-1 px-8 max-w-7xl mx-auto w-full">
+    <div className={`relative min-h-screen flex flex-col overflow-hidden ${location.pathname === '/' ? 'bg-[#434e3a]' : 'bg-[#f7faf7]'}`}>
+      <div className="w-full relative z-50 px-5 md:px-8 max-w-7xl mx-auto">
         {/* Navbar */}
         <Navbar user={user} />
+      </div>
 
-        {/* Page Content */}
-        <div className="flex-1 flex flex-col">
+      {/* Page Content */}
+      <div className={`flex-1 flex flex-col ${location.pathname === '/' ? 'w-full' : 'px-8 max-w-7xl mx-auto w-full'}`}>
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Home />} />
@@ -107,10 +108,11 @@ function App() {
             </Route>
           </Routes>
         </div>
-      </div>
       
       {/* Universal Footer */}
-      <Footer />
+      <div className="relative z-10 mt-auto">
+        <Footer />
+      </div>
     </div>
   );
 }

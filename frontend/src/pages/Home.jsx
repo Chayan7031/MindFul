@@ -7,18 +7,14 @@ import Lenis from "lenis";
 gsap.registerPlugin(ScrollTrigger);
 
 /* ─────────────── PALETTE ─────────────── */
-const BG       = "#434e3aff";   // deep forest sage — 50% darker
-const BG_ALT   = "#627d4eff";   // slightly deeper alternate
-const BG_DARK  = "#3f5a2c";   // darkest section variant
-const TEXT      = "#f0f7ea";  // near-white for contrast on dark bg
-const TEXT_MID  = "#d4e8c0";  // light sage mid
-const TEXT_MUTED= "#a8c88a";  // muted light green
-const ACCENT    = "#c8e89a";  // bright lime accent (readable on dark)
-const ACCENT_DARK = "#2d5016"; // dark accent for marquee/footer bg
-const CARD_BG   = "rgba(255,255,255,0.12)";
-const CARD_BG2  = "rgba(255,255,255,0.07)";
-const BORDER    = "rgba(255,255,255,0.15)";
-const BORDER2   = "rgba(255,255,255,0.08)";
+const BG       = "#19261a";   // deep professional forest green
+const TEXT      = "#f4f9f1";  // off-white
+const TEXT_MID  = "#c6dabb";  // light sage mid
+const TEXT_MUTED= "#8dae7b";  // muted green
+const ACCENT    = "#bde089";  // bright lime accent
+const ACCENT_DARK = "#0f1710"; // darker green for marquee
+const BORDER    = "rgba(255,255,255,0.08)";
+const BORDER2   = "rgba(255,255,255,0.04)";
 
 /* ─────────────── DATA ─────────────── */
 const stats = [
@@ -336,14 +332,13 @@ export default function Home() {
           -webkit-backdrop-filter: blur(14px);
         }
 
-        /* ── Hover 3D ── */
+        /* ── Hover ── */
         .hover-3d {
           transition: transform 0.4s cubic-bezier(0.23,1,0.32,1), box-shadow 0.4s ease;
-          transform-style: preserve-3d;
         }
         .hover-3d:hover {
-          transform: translateY(-7px) rotateX(3deg) rotateY(-2deg);
-          box-shadow: 0 28px 56px rgba(45,80,22,0.18), 0 0 30px rgba(45,80,22,0.06);
+          transform: translateY(-5px);
+          box-shadow: 0 16px 32px rgba(0,0,0,0.15), 0 0 20px rgba(189,224,137,0.05);
         }
 
         /* ── Marquee ── */
@@ -406,23 +401,16 @@ export default function Home() {
 
       <div ref={wrapperRef} className="home-page">
 
-        {/* ── PERSISTENT GRID — fixed behind all sections ── */}
-        <div className="page-grid-wrapper" aria-hidden="true">
-          <div className="page-grid" />
-        </div>
-
         {/* ════════════════════════════════
             HERO
         ════════════════════════════════ */}
-        <section ref={heroRef} style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "120px 24px 80px", position: "relative", overflow: "hidden" }}>
+        <section ref={heroRef} style={{ minHeight: "100svh", display: "flex", alignItems: "center", justifyContent: "center", padding: "120px 24px 80px", position: "relative", overflow: "hidden" }}>
           {/* Soft glow orbs */}
           <div className="orb hero-orb-1" style={{ width: 520, height: 520, background: "radial-gradient(circle, rgba(255,255,255,0.45) 0%, transparent 70%)", top: "-8%", right: "8%", zIndex: 0 }} />
           <div className="orb hero-orb-2" style={{ width: 380, height: 380, background: "radial-gradient(circle, rgba(45,80,22,0.12) 0%, transparent 70%)", bottom: "5%", left: "5%", zIndex: 0 }} />
           <div className="orb hero-orb-3" style={{ width: 280, height: 280, background: "radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)", top: "35%", left: "20%", zIndex: 0 }} />
 
-          {/* Spinning ring */}
-          <div className="spin-slow" style={{ position: "absolute", width: 480, height: 480, border: `1px solid rgba(45,80,22,0.12)`, borderRadius: "50%", top: "50%", left: "50%", transform: "translate(-50%,-50%)", pointerEvents: "none", zIndex: 0 }} />
-          <div style={{ position: "absolute", width: 340, height: 340, border: `1px dashed rgba(45,80,22,0.09)`, borderRadius: "50%", top: "50%", left: "50%", transform: "translate(-50%,-50%)", pointerEvents: "none", zIndex: 0 }} />
+          <div className="orb hero-orb-3" style={{ width: 280, height: 280, background: "radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%)", top: "35%", left: "20%", zIndex: 0 }} />
 
           <div style={{ position: "relative", zIndex: 2, maxWidth: 880, textAlign: "center" }}>
 
@@ -442,19 +430,18 @@ export default function Home() {
             {/* CTAs */}
             <div className="hero-cta" style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap", opacity: 0 }}>
               <Link to="/phase"
+                className="md:hidden"
                 style={{ display: "inline-block", background: ACCENT, color: "#fff", padding: "17px 44px", borderRadius: 100, fontWeight: 700, fontSize: "0.95rem", textDecoration: "none", letterSpacing: "0.02em", transition: "all 0.3s ease", boxShadow: `0 8px 32px rgba(45,80,22,0.35)` }}
                 onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 16px 48px rgba(45,80,22,0.45)"; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = `0 8px 32px rgba(45,80,22,0.35)`; }}
               >Know Your Mental Health →</Link>
 
               <a href="#intro"
-                style={{ display: "inline-block", background: "rgba(255,255,255,0.35)", color: TEXT, padding: "17px 44px", borderRadius: 100, fontWeight: 600, fontSize: "0.95rem", textDecoration: "none", border: `1px solid rgba(45,80,22,0.18)`, backdropFilter: "blur(8px)", transition: "all 0.3s ease" }}
-                onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.55)"; }}
-                onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.35)"; }}
+                style={{ display: "inline-block", background: "rgba(255,255,255,0.15)", color: TEXT, padding: "17px 44px", borderRadius: 100, fontWeight: 600, fontSize: "0.95rem", textDecoration: "none", border: `1px solid rgba(255,255,255,0.1)`, backdropFilter: "blur(12px)", transition: "all 0.3s ease" }}
+                onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.25)"; }}
+                onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.15)"; }}
               >Explore ↓</a>
             </div>
-
-            <div className="bounce" style={{ marginTop: 64, color: `rgba(45,80,22,0.4)`, fontSize: "1.4rem" }}>↓</div>
           </div>
         </section>
 
@@ -752,17 +739,6 @@ export default function Home() {
             </p>
           </div>
         </section>
-
-        {/* FOOTER */}
-        <div style={{ background: ACCENT_DARK, padding: "28px 24px", position: "relative", zIndex: 2 }}>
-          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 32, flexWrap: "wrap", color: "rgba(255,255,255,0.55)", fontSize: "0.8rem" }}>
-            <span style={{ color: "rgba(255,255,255,0.9)", fontFamily: "'Outfit',sans-serif", fontWeight: 700 }}>MindFul</span>
-            <span>·</span>
-            <span>Student Mental Health Platform</span>
-            <span>·</span>
-            <span style={{ color: "rgba(255,255,255,0.75)" }}>You are not alone</span>
-          </div>
-        </div>
 
       </div>
     </>
